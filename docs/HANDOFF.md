@@ -45,3 +45,11 @@
 - `id`: Khusus Portugal: bandingkan tarif datar 20% IFICI (NHR 2.0) dengan IRS progresif 2025–2026 dan jaminan sosial secara offline.
 - `vi`: Dành cho Bồ Đào Nha: so sánh ngoại tuyến thuế suất cố định 20% IFICI (NHR 2.0) với IRS lũy tiến 2025–2026 và bảo hiểm xã hội.
 - `th`: สำหรับโปรตุเกส: เปรียบเทียบภาษีอัตราคงที่ 20% IFICI (NHR 2.0) กับภาษีอัตราก้าวหน้า IRS ปี 2025–2026 และประกันสังคมแบบออฟไลน์
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T19:05:05.778Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/pt-nhr-ifici（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/pt-nhr-ifici/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs pt-nhr-ifici --sync --queue` 投遞至 `webApps` 待合批收錄。
