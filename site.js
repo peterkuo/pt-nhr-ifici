@@ -1,8 +1,13 @@
 'use strict';
 
-// Adapt this guard when replacing the counter. Preserve any work in progress.
+// Only allow automatic reload when the user has not edited inputs away from default.
 function canApplyUpdate() {
-  return count === 0;
+  return typeof state === 'undefined' || (
+    state.grossEur === 85000 &&
+    state.foreignEur === 0 &&
+    state.category === 'A' &&
+    state.filingStatus === 'single'
+  );
 }
 
 const fromWebApps = (typeof window !== 'undefined' && window.__fromWebApps === true) ||

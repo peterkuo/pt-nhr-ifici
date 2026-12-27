@@ -1,41 +1,47 @@
 # pt-nhr-ifici 接手紀錄
 
-## 施工前查核與適用條件
+## 專案定位與發布狀態
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+- **專案類型**：**(A) 類硬法規／硬格式地區限定 App**，ISO 3166-1 alpha-2 `data-region="PT"`（Portugal）。
+- **版本狀態**：`v001 · Beta`（`version.js` = `v001`）。
+- **目前交付階段**：已完成本機開發、全套硬防線、獨立唯讀評審團 2.1 驗收與 P2 打磨重驗；**待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 `directory-queue`**（本次依 GH 單線解耦規範僅做乾淨本機 commit 與登記 Local 清單，未建倉／未推送）。
 
-## 預覽編號
+## 施工前查核與法規基準
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+- **法規來源 (`LAW_META`)**：`region: 'PT'`、`taxYear: '2025-2026'`、`effectiveFrom: '2025-01-01'`、`reviewDue: '2027-01-01'`、`authority: 'Autoridade Tributária e Aduaneira (AT) · CIRS Art. 68.º / 68.º-A & EBF Art. 58.º-A'`、`officialUrl: 'https://www.portaldasfinancas.gov.pt/'`。
+- **語系豁免與頂列（R127）**：Beta 期 UI 採雙語 `[pt, en]`（非支援首選語系回退 `en`），`#language` 收進「？」彈窗頂端，手機 `390×844` `<header>` 實測 `44px`（單行 `≤ 56px`）；`tools/directory-names.json` 已填齊全部 18 語系在地名稱。轉正式版摘 `Beta` 前須補齊全 18 語系 UI 與假人驗貨。
+- **導流與隱私（R110 / R053）**：`#moreApps` 僅置於「？」彈窗底部並通過 `offline.html` 白名單；`#shareBtn` 置於主頁結果區，分享一行試算結論與純 `#hash` 無狀態參數，不經過伺服器。
 
-## 歷史版本
+## 驗收與評審團 2.1 紀錄
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
+- **自動化硬防線（最終修改後重跑全綠）**：
+  - `node tools/prepare-preview.mjs`：產出 `v001` 與同步 `offline.html`。
+  - `node --test tools/verify.mjs`：**20 / 20 pass**（含 `LAW_META`、`isLawReviewDue`、2025/2026 9 級稅率與零尾差歐分守恆測試、雙語回退、18 語 `directory-names.json`、SW 與離線白名單、無孤兒控件）。
+  - `node ../webapp-kit/tools/stability-lint.mjs . --strict`：**0 error(s), 0 warn(s)**。
+  - `node ../webapp-kit/tools/stability-smoke.mjs .`：**8 / 8 gates pass**。
+- **雙端無頭實機量測（隔離 Context，CDP 禁下載）**：
+  - 桌機 `1280×800`：`shRatio = 1`（`800px` 一屏收盡）、`overflowX = 0`、`headerHeight = 44px`。
+  - 手機 `390×844`：`Compare` 分頁 `shRatio = 1.46`、`Options` `shRatio = 1`、`Brackets & A4` `shRatio = 1`，全分頁 `overflowX = 0`、`<header>` `44px`。
+- **評審團 2.1 獨立唯讀審查結果**：**93 / 100（Pass，零 P0 / 零 P1）**，六項底線（R105 / R110 / R099 / R053 / R127 / R130）全數 Pass；會後已順手將 3 項 P2 建議（零／負省稅語意與 `onchange` 夾限同步、手機 `Brackets & A4` 分頁鎖定展開防誤收合與縮小頂列換行間距、「？」標題列 Sticky 與 `#toastUndo` 44px 熱區）全數修繕並重跑硬防線與截圖覆核。
+- **待實測項目**：實機 iPhone Safari / iPadOS / Android Chrome 主畫面安裝與離線單檔重開待正式站 Pages 上線後由發布／實機流程補充驗證。
 
-## 正式站瀏覽統計
+## 公開清單 18 語系一句話自然簡介草稿（R040）
 
-- 使用 taione 的 GoatCounter，限定正式站 /pt-nhr-ifici/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
-
-## 共用測試清單
-
-依 webapp-kit 的 publishing.md 把 pt-nhr-ifici 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+- `en`: Compare Portugal IFICI (NHR 2.0) 20% flat tax vs 2025–2026 progressive IRS, solidarity surcharge & social security offline.
+- `zh-TW`: 葡萄牙適用：離線試算 IFICI (NHR 2.0) 20% 單一稅率與 2025–2026 一般累進 IRS 稅後實拿與十年省稅差異。
+- `zh-CN`: 葡萄牙适用：离线对比 IFICI (NHR 2.0) 20% 单一税率与 2025–2026 一般累进 IRS 税后实得及十年省税额度。
+- `ja`: ポルトガル向け：IFICI（NHR 2.0）20%一律税と2025〜2026年累進IRS・社会保障の手取り額をオフラインで比較試算。
+- `ko`: 포르투갈 전용: IFICI(NHR 2.0) 20% 단일세율과 2025~2026년 누진 IRS 및 사회보장 세후 실수령액을 오프라인으로 비교합니다.
+- `es`: Para Portugal: compara sin conexión el tipo fijo del 20% (IFICI / NHR 2.0) frente al IRS progresivo 2025–2026 y Seguridad Social.
+- `pt`: Para Portugal Continental: compare offline a taxa fixa de 20% do IFICI (NHR 2.0) com o IRS progressivo 2025–2026 e Segurança Social.
+- `fr`: Pour le Portugal : comparez hors ligne le taux forfaitaire de 20 % (IFICI / NHR 2.0) à l'IRS progressif 2025–2026 et à la Sécurité sociale.
+- `de`: Für Portugal: Vergleichen Sie offline 20 % IFICI-Pauschalsteuer (NHR 2.0) mit regulärer progressiver IRS 2025–2026 und Sozialabgaben.
+- `it`: Per il Portogallo: confronta offline l'aliquota fissa del 20% (IFICI / NHR 2.0) con l'IRS progressiva 2025–2026 e la previdenza sociale.
+- `ru`: Для Португалии: офлайн-сравнение плоской ставки 20% IFICI (NHR 2.0) с прогрессивным IRS 2025–2026 и соцвзносами.
+- `tr`: Portekiz için: %20 IFICI (NHR 2.0) sabit vergisi ile 2025–2026 kademeli IRS ve sosyal güvenlik kesintilerini çevrimdışı karşılaştırın.
+- `ar`: للبرتغال: قارن دون اتصال بين ضريبة IFICI الثابتة 20% وضريبة الدخل التصاعدية IRS لعامي 2025–2026 والضمان الاجتماعي.
+- `hi`: पुर्तगाल के लिए: IFICI (NHR 2.0) 20% फ्लैट टैक्स बनाम 2025–2026 प्रगतिशील IRS और सामाजिक सुरक्षा की ऑफ़लाइन तुलना करें।
+- `bn`: পর্তুগালের জন্য: IFICI (NHR 2.0) ২০% ফ্ল্যাট ট্যাক্সের সাথে ২০২৫–২০২৬ প্রগতিশীল IRS ও সামাজিক নিরাপত্তার অফলাইন তুলনা করুন।
+- `id`: Khusus Portugal: bandingkan tarif datar 20% IFICI (NHR 2.0) dengan IRS progresif 2025–2026 dan jaminan sosial secara offline.
+- `vi`: Dành cho Bồ Đào Nha: so sánh ngoại tuyến thuế suất cố định 20% IFICI (NHR 2.0) với IRS lũy tiến 2025–2026 và bảo hiểm xã hội.
+- `th`: สำหรับโปรตุเกส: เปรียบเทียบภาษีอัตราคงที่ 20% IFICI (NHR 2.0) กับภาษีอัตราก้าวหน้า IRS ปี 2025–2026 และประกันสังคมแบบออฟไลน์

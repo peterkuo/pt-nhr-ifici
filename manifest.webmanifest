@@ -1,6 +1,6 @@
 {
-  "name": "pt-nhr-ifici",
-  "short_name": "pt-nhr-ifici",
+  "name": "PT IFICI 20% vs IRS Calc",
+  "short_name": "PT IFICI vs IRS",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

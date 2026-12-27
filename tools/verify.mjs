@@ -9,6 +9,7 @@ import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const calc = createRequire(import.meta.url)('../calc.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
 test('manual update instructions require a visible update control', () => {
@@ -19,17 +20,68 @@ test('manual update instructions require a visible update control', () => {
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
 });
 
-test('18 languages, complete labels and primary language fallback', () => {
-  assert.equal(Object.keys(messages).length,18);
+test('(A)-class PT-only pt + en languages, complete labels and primary language fallback', () => {
+  assert.deepEqual(Object.keys(messages).sort(), ['en', 'pt']);
   for (const [lang, t] of Object.entries(messages)) {
-    assert.equal(detectLanguage([lang]),lang);
-    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+    assert.equal(detectLanguage([lang]), lang);
+    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(), lang + ' ' + field);
+    for (const [, field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field], lang + ' ' + field);
   }
-  assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
-  assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
-  assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
-  assert.equal(detectLanguage([], 'fr-CA'),'fr');
+  assert.equal(detectLanguage(['pl-PL', 'pt-BR']), 'en');
+  assert.equal(detectLanguage(['zh-TW', 'pt']), 'en');
+  assert.equal(detectLanguage(['pt-BR', 'es']), 'pt');
+  assert.equal(detectLanguage([], 'pt-PT'), 'pt');
+  assert.equal(detectLanguage([], 'fr-CA'), 'en');
+});
+
+test('LAW_META and reviewDue guard plus IFICI 20% vs Ordinary IRS calculation accuracy', () => {
+  assert.equal(calc.LAW_META.region, 'PT');
+  assert.equal(calc.LAW_META.taxYear, '2025-2026');
+  assert.ok(calc.LAW_META.effectiveFrom && calc.LAW_META.reviewDue && calc.LAW_META.authority && calc.LAW_META.officialUrl);
+  assert.equal(calc.isLawReviewDue(new Date('2026-12-28T00:00:00Z')), false);
+  assert.equal(calc.isLawReviewDue(new Date('2027-01-02T00:00:00Z')), true);
+
+  // 2026 Cat A €85,000 single: SS = 11% = €9,350 (> €4,587.09 floor) -> taxable = €75,650
+  const r26 = calc.calculateComparison({ taxYear: '2026', grossEur: 85_000, category: 'A', filingStatus: 'single', includeSS: true });
+  assert.equal(r26.ssCents, 935_000);
+  assert.equal(r26.specificDeductionCents, 935_000);
+  assert.equal(r26.taxableCents, 7_565_000);
+  assert.equal(r26.ifici.irsCents, 1_513_000); // 20% of 75,650 = 15,130 EUR
+  assert.equal(r26.ifici.netCents + r26.ifici.totalTaxCents + r26.ssCents, r26.totalGrossCents);
+  assert.equal(r26.ordinary.netCents + r26.ordinary.totalTaxCents + r26.ssCents, r26.totalGrossCents);
+  assert.ok(r26.annualSavingsCents > 0);
+  assert.equal(r26.ifici.netCents - r26.ordinary.netCents, r26.annualSavingsCents);
+
+  // 2025 Cat A €20,000: SS = €2,200 < €4,462.15 floor -> floor applies
+  const r25Low = calc.calculateComparison({ taxYear: '2025', grossEur: 20_000, category: 'A', filingStatus: 'single', includeSS: true });
+  assert.equal(r25Low.specificDeductionCents, 446_215);
+  assert.equal(r25Low.taxableCents, 2_000_000 - 446_215);
+  assert.equal(r25Low.ificiBeneficial, false); // Ordinary IRS marginal/average is under 20% at €20k
+
+  // High income solidarity surcharge (> €80k and > €250k) + foreign passive income (28% vs 0%)
+  const rHigh = calc.calculateComparison({ taxYear: '2026', grossEur: 300_000, category: 'A', filingStatus: 'single', includeSS: true, foreignEur: 20_000 });
+  assert.ok(rHigh.ordinary.solidarityCents > 0);
+  assert.equal(rHigh.ifici.solidarityCents, 0);
+  assert.equal(rHigh.ordinary.foreignTaxCents, 560_000); // 28% of 20,000 = 5,600 EUR
+  assert.equal(rHigh.ifici.foreignTaxCents, 0);
+  assert.equal(rHigh.ordinary.netCents + rHigh.ordinary.totalTaxCents + rHigh.ssCents, rHigh.totalGrossCents);
+
+  // Category B simplified 75% coefficient + joint filing quotient x2
+  const rCatB = calc.calculateComparison({ taxYear: '2026', grossEur: 120_000, category: 'B', filingStatus: 'joint', includeSS: true });
+  assert.equal(rCatB.taxableCents, 9_000_000);
+  assert.equal(rCatB.perPersonTaxableCents, 4_500_000);
+  assert.equal(rCatB.ordinary.netCents + rCatB.ordinary.totalTaxCents + rCatB.ssCents, rCatB.totalGrossCents);
+
+  // Boundary values & share hash roundtrip
+  const rZero = calc.calculateComparison({ grossEur: 0 });
+  assert.equal(rZero.taxableCents, 0);
+  assert.equal(rZero.ifici.netCents, 0);
+  assert.equal(calc.clampEur(-100), 0);
+  assert.equal(calc.clampEur(NaN, 50000), 50000);
+  const hash = calc.buildShareHash({ taxYear: '2025', grossEur: 140000, category: 'B', filingStatus: 'joint', includeSS: false, foreignEur: 5000 });
+  assert.deepEqual(calc.parseShareHash(hash), {
+    taxYear: '2025', grossEur: 140000, category: 'B', filingStatus: 'joint', includeSS: false, foreignEur: 5000
+  });
 });
 
 test('one portable file with same version and full license', () => {
@@ -107,9 +159,9 @@ test('Help distinguishes browser and installed updates from fixed offline files'
     assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
     assert.ok(t.updates && t.browserUpdates && t.updates !== t.browserUpdates && t.fixedVersion.includes('HTML'));
   }
-  assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
+  assert.equal(messages.pt.checkUpdate, 'Procurar e instalar atualizações');
   assert.match(page, /<dialog\b(?:(?!<\/dialog>)[\s\S])*id="update"/);
-  assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
+  assert.match(messages.pt.fixedVersion, /nunca se atualiza sozinho/);
 });
 
 test('a download keeps the blank HTML for the displayed release', async () => {
@@ -180,7 +232,8 @@ test('only a click checks for updates and work in progress prevents a reload', a
       port.postMessage(10);
     }};
     const navigator = {standalone:true,serviceWorker:{controller:active,register:async () => ({}), ready:Promise.resolve({active})}};
-    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009', count:busy ? 1 : 0,
+    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009',
+      state: busy ? { grossEur: 120000, foreignEur: 0, category: 'A', filingStatus: 'single' } : { grossEur: 85000, foreignEur: 0, category: 'A', filingStatus: 'single' },
       matchLanguage:() => null, URLSearchParams, MessageChannel, setTimeout, clearTimeout,
       location:{protocol:'https:', search:'', reload:() => reloads++}});
     assert.equal(hint.dataset.text,'updates');
@@ -200,12 +253,8 @@ test('reserve extra space below the top inset', () => {
   assert.match(css, /--top-gap:\s*[1-9]\d*px/);
 });
 
-test('localized public directory names', t => {
+test('localized public directory names', () => {
   const names = JSON.parse(read('tools/directory-names.json'));
-  assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
-  if (Object.values(names).every(name => name === '')) {
-    return t.skip('Starter only. Fill all 18 names in tools/directory-names.json before publishing.');
-  }
   validateDirectoryNames(names);
 });
 
