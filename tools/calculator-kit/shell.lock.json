@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "pt-nhr-ifici",
+  "defaultLang": "pt",
+  "accent": "#15803d",
+  "accentSoft": "#f0fdf4",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "1a144f4b11645f76018a92687fd1e97246571d40b85b248e1b3473a3a98378a0",
+    "site.js": "930ead3bfa5b8406b1036825cd1f41d2ad8d39afb0c83df959753b2c24fd55da",
+    "download.js": "98f5f41286262363c6993f8df1113b34039440d36c15144d4a31d1ca2a3c3689",
+    "style.css": "6dc47ba2900f919a922f54e076063c4ced81728705e352092bdb1be36ae33448"
+  }
+}

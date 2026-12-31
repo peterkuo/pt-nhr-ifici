@@ -1,0 +1,145 @@
+{
+  "appId": "pt-nhr-ifici",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "wasPtResidentLast5Y": "no",
+    "hasQualifyingActivity": "yes",
+    "qualifyingPtIncomeEur": "100000.00",
+    "foreignPassiveEur": "0.00",
+    "foreignPensionEur": "0.00",
+    "filingStatus": "single"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "100,000.00",
+        null
+      ],
+      "min": "0",
+      "max": "1000000000",
+      "extra": [
+        ["0", 0],
+        ["100000", 10000000],
+        ["100000.00", 10000000],
+        ["60000.55", 6000055],
+        ["-1.00", null],
+        ["100000.123", null]
+      ],
+      "basis": "PT-EUR-INCOME: Strict non-negative EUR parser (0.00..10000000.00, 2 decimal places / cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "wasPtResidentLast5YField": {
+        "field": "wasPtResidentLast5Y",
+        "outputId": "eligible",
+        "evaluationDate": "2026-06-01",
+        "valid": ["yes", false],
+        "cases": [["", null], ["true", null], ["maybe", null]],
+        "basis": "EBF Art. 58-A 5-year prior non-residency guard enum (no / yes)"
+      },
+      "hasQualifyingActivityField": {
+        "field": "hasQualifyingActivity",
+        "outputId": "eligible",
+        "evaluationDate": "2026-06-01",
+        "valid": ["no", false],
+        "cases": [["", null], ["false", null], ["rd", null]],
+        "basis": "Portaria 352/2024/1 qualifying activity enum (yes / no)"
+      },
+      "qualifyingPtIncomeEurField": {
+        "field": "qualifyingPtIncomeEur",
+        "outputId": "ptFlatIrsEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["60000.00", 1200000],
+        "cases": [["", null], ["-100.00", null], ["10000000.01", null], ["60,000.00", null], ["60000.123", null]],
+        "basis": "Qualifying Portuguese Cat A/B income in EUR (0.00..10000000.00, ungrouped, <=2dp)"
+      },
+      "foreignPassiveEurField": {
+        "field": "foreignPassiveEur",
+        "outputId": "ordinaryForeignPassiveTaxEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["25000.00", 700000],
+        "cases": [["", null], ["-1.00", null], ["10000000.01", null], ["25,000.00", null]],
+        "basis": "Foreign passive income in EUR (0.00..10000000.00, ungrouped, <=2dp)"
+      },
+      "foreignPensionEurField": {
+        "field": "foreignPensionEur",
+        "outputId": "foreignPensionTaxEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["30000.00", 612805],
+        "cases": [["", null], ["-1.00", null], ["10000000.01", null], ["30,000.00", null]],
+        "basis": "Foreign pension in EUR (0.00..10000000.00, ungrouped, <=2dp; NOT exempt under IFICI)"
+      },
+      "filingStatusField": {
+        "field": "filingStatus",
+        "outputId": "ordinaryTotalTaxEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["joint", 2737382],
+        "cases": [["", null], ["married", null], ["head", null]],
+        "basis": "Progressive IRS filing status enum (single / joint)"
+      }
+    },
+    "boundaries": {
+      "solidarity80kCliff": {
+        "field": "qualifyingPtIncomeEur",
+        "outputId": "ordinarySolidarityEur",
+        "evaluationDate": "2026-06-01",
+        "before": ["79999.00", 0],
+        "at": ["80000.00", 0],
+        "after": ["80001.00", 3],
+        "basis": "CIRS Art. 68-A solidarity surcharge 2.5% starts strictly above EUR 80,000"
+      },
+      "ificiCrossover29397": {
+        "field": "qualifyingPtIncomeEur",
+        "outputId": "annualSavingsEur",
+        "evaluationDate": "2026-06-01",
+        "before": ["23089.00", -62864],
+        "at": ["29397.00", 4001],
+        "after": ["43090.00", 203919],
+        "basis": "2026 ordinary progressive IRS crosses above IFICI 20% flat rate between EUR 23,089 and EUR 29,397"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "Default & LAW-SPEC Case 1: Eligible IFICI EUR 100,000 -> 20% flat EUR 20,000.00 vs Ordinary EUR 36,941.36", {}, {"eligible": true, "pensionExempt": false, "ificiDurationYears": 10, "ptFlatIrsEur": 2000000, "foreignPassiveTaxEur": 0, "foreignPensionTaxEur": 0, "ificiTotalTaxEur": 2000000, "ificiNetEur": 8000000, "ordinaryProgressiveIrsEur": 3644136, "ordinarySolidarityEur": 50000, "ordinaryTotalTaxEur": 3694136, "ordinaryNetEur": 6305864, "annualSavingsEur": 1694136, "tenYearSavingsEur": 16941360}, "100000*20%=20000; ord IRS 36441.36 + sol 500 = 36941.36; saves 16941.36/yr"],
+    ["O02", "LAW-SPEC Case 2: Eligible IFICI EUR 60,000 -> 20% flat EUR 12,000.00 vs Ordinary EUR 18,146.91", {"qualifyingPtIncomeEur": "60000.00"}, {"eligible": true, "ptFlatIrsEur": 1200000, "ificiTotalTaxEur": 1200000, "ificiNetEur": 4800000, "ordinaryProgressiveIrsEur": 1814691, "ordinarySolidarityEur": 0, "ordinaryTotalTaxEur": 1814691, "annualSavingsEur": 614691, "tenYearSavingsEur": 6146910}, "60000*20%=12000; ord IRS 12155.35 + 13434*44.6% = 18146.91; saves 6146.91/yr"],
+    ["O03", "LAW-SPEC Case 3: Eligible IFICI EUR 25,000 foreign passive -> EUR 0.00 PT IRS vs 28% EUR 7,000.00", {"qualifyingPtIncomeEur": "0.00", "foreignPassiveEur": "25000.00"}, {"eligible": true, "ptFlatIrsEur": 0, "foreignPassiveTaxEur": 0, "ificiTotalTaxEur": 0, "ificiNetEur": 2500000, "ordinaryForeignPassiveTaxEur": 700000, "ordinaryTotalTaxEur": 700000, "annualSavingsEur": 700000, "tenYearSavingsEur": 7000000}, "Non-blacklisted foreign passive exempt (0%) under IFICI vs 28% Art. 72 CIRS"],
+    ["O04", "LAW-SPEC Case 4: Eligible IFICI EUR 30,000 foreign pension -> NOT exempt, progressive IRS EUR 6,128.05", {"qualifyingPtIncomeEur": "0.00", "foreignPensionEur": "30000.00"}, {"eligible": true, "pensionExempt": false, "foreignPensionTaxEur": 612805, "ificiTotalTaxEur": 612805, "ordinaryTotalTaxEur": 612805, "annualSavingsEur": 0}, "EBF Art. 58-A excludes foreign pensions; 5919.41 + 603*34.6% = 6128.05"],
+    ["O05", "LAW-SPEC Case 5: Ineligible (PT resident in prior 5 years) -> falls back to Ordinary IRS EUR 36,941.36", {"wasPtResidentLast5Y": "yes"}, {"eligible": false, "ificiDurationYears": 0, "ptFlatIrsEur": 0, "ificiTotalTaxEur": 3694136, "ordinaryTotalTaxEur": 3694136, "annualSavingsEur": 0, "tenYearSavingsEur": 0}, "wasPtResidentLast5Y=yes disqualifies IFICI; tax equals ordinary IRS"],
+    ["O06", "Ineligible: non-qualifying activity -> falls back to Ordinary IRS EUR 36,941.36", {"hasQualifyingActivity": "no"}, {"eligible": false, "ificiDurationYears": 0, "ptFlatIrsEur": 0, "ificiTotalTaxEur": 3694136, "annualSavingsEur": 0}, "hasQualifyingActivity=no disqualifies IFICI"],
+    ["O07", "Ineligible: both prior PT resident & non-qualifying activity with EUR 60k PT + EUR 25k foreign passive", {"wasPtResidentLast5Y": "yes", "hasQualifyingActivity": "no", "qualifyingPtIncomeEur": "60000.00", "foreignPassiveEur": "25000.00"}, {"eligible": false, "ptFlatIrsEur": 0, "foreignPassiveTaxEur": 700000, "ificiTotalTaxEur": 2514691, "ordinaryTotalTaxEur": 2514691, "annualSavingsEur": 0}, "Ineligible loses both 20% flat rate and 0% passive exemption"],
+    ["O08", "Eligible, zero income across all streams", {"qualifyingPtIncomeEur": "0.00"}, {"eligible": true, "totalGrossEur": 0, "ptFlatIrsEur": 0, "ificiTotalTaxEur": 0, "ordinaryTotalTaxEur": 0, "annualSavingsEur": 0}, "All zero income -> zero tax"],
+    ["O09", "Boundary: Bracket 1 exact upper EUR 8,342.00 (ordinary lower than 20% flat)", {"qualifyingPtIncomeEur": "8342.00"}, {"ptFlatIrsEur": 166840, "ordinaryProgressiveIrsEur": 101772, "annualSavingsEur": -65068}, "8342*12.2%=1017.72 vs 20%=1668.40 -> ordinary saves 650.68", null, "boundary"],
+    ["O10", "Boundary: Bracket 2 exact upper EUR 12,587.00", {"qualifyingPtIncomeEur": "12587.00"}, {"ptFlatIrsEur": 251740, "ordinaryProgressiveIrsEur": 166296, "annualSavingsEur": -85444}, "1017.72 + 4245*15.2% = 1662.96 vs 2517.40", null, "boundary"],
+    ["O11", "Boundary: Bracket 3 exact upper EUR 17,838.00", {"qualifyingPtIncomeEur": "17838.00"}, {"ptFlatIrsEur": 356760, "ordinaryProgressiveIrsEur": 274992, "annualSavingsEur": -81768}, "1662.96 + 5251*20.7% = 2749.92 vs 3567.60", null, "boundary"],
+    ["O12", "Boundary: Bracket 4 exact upper EUR 23,089.00", {"qualifyingPtIncomeEur": "23089.00"}, {"ptFlatIrsEur": 461780, "ordinaryProgressiveIrsEur": 398916, "annualSavingsEur": -62864}, "2749.92 + 5251*23.6% = 3989.16 vs 4617.80", null, "boundary"],
+    ["O13", "Boundary: Bracket 5 exact upper EUR 29,397.00 (IFICI crossover)", {"qualifyingPtIncomeEur": "29397.00"}, {"ptFlatIrsEur": 587940, "ordinaryProgressiveIrsEur": 591941, "annualSavingsEur": 4001}, "3989.16 + 6308*30.6% = 5919.41 > 5879.40 -> IFICI saves 40.01", null, "boundary"],
+    ["O14", "Boundary: Bracket 6 exact upper EUR 43,090.00", {"qualifyingPtIncomeEur": "43090.00"}, {"ptFlatIrsEur": 861800, "ordinaryProgressiveIrsEur": 1065719, "annualSavingsEur": 203919}, "5919.41 + 13693*34.6% = 10657.19 vs 8618.00", null, "boundary"],
+    ["O15", "Boundary: Bracket 7 exact upper EUR 46,566.00", {"qualifyingPtIncomeEur": "46566.00"}, {"ptFlatIrsEur": 931320, "ordinaryProgressiveIrsEur": 1215535, "annualSavingsEur": 284215}, "10657.19 + 3476*43.1% = 12155.35 vs 9313.20", null, "boundary"],
+    ["O16", "Boundary: Solidarity threshold exact EUR 80,000.00 (0 solidarity)", {"qualifyingPtIncomeEur": "80000.00"}, {"ptFlatIrsEur": 1600000, "ordinaryProgressiveIrsEur": 2706691, "ordinarySolidarityEur": 0, "ordinaryTotalTaxEur": 2706691, "annualSavingsEur": 1106691}, "12155.35 + 33434*44.6% = 27066.91; sol=0 at exact 80000", null, "boundary"],
+    ["O17", "Boundary: Solidarity threshold +EUR 1 = EUR 80,001.00 (HALF_UP EUR 0.03 solidarity)", {"qualifyingPtIncomeEur": "80001.00"}, {"ptFlatIrsEur": 1600020, "ordinaryProgressiveIrsEur": 2706736, "ordinarySolidarityEur": 3, "ordinaryTotalTaxEur": 2706739, "annualSavingsEur": 1106719}, "1 EUR * 2.5% = 0.025 -> HALF_UP 0.03", null, "boundary"],
+    ["O18", "Boundary: Bracket 8 exact upper EUR 86,634.00", {"qualifyingPtIncomeEur": "86634.00"}, {"ptFlatIrsEur": 1732680, "ordinaryProgressiveIrsEur": 3002568, "ordinarySolidarityEur": 16585, "ordinaryTotalTaxEur": 3019153, "annualSavingsEur": 1286473}, "Cumul B8=30025.68 + 6634*2.5%=165.85 -> 30191.53", null, "boundary"],
+    ["O19", "Boundary: Solidarity Tier 2 exact EUR 250,000.00", {"qualifyingPtIncomeEur": "250000.00"}, {"ptFlatIrsEur": 5000000, "ordinaryProgressiveIrsEur": 10844136, "ordinarySolidarityEur": 425000, "ordinaryTotalTaxEur": 11269136, "annualSavingsEur": 6269136}, "30025.68 + 163366*48% = 108441.36; sol 170000*2.5%=4250.00", null, "boundary"],
+    ["O20", "High earner EUR 300,000.00 triggers 5% top solidarity tier", {"qualifyingPtIncomeEur": "300000.00"}, {"ptFlatIrsEur": 6000000, "ordinaryProgressiveIrsEur": 13244136, "ordinarySolidarityEur": 675000, "ordinaryTotalTaxEur": 13919136, "annualSavingsEur": 7919136}, "Sol = 4250 + 50000*5% = 6750.00"],
+    ["O21", "Joint filing (x2 quotient) on EUR 100,000.00 PT income", {"filingStatus": "joint"}, {"ptFlatIrsEur": 2000000, "ordinaryProgressiveIrsEur": 2737382, "ordinarySolidarityEur": 0, "ordinaryTotalTaxEur": 2737382, "annualSavingsEur": 737382, "tenYearSavingsEur": 7373820}, "Per person 50000 -> IRS 13686.91 * 2 = 27373.82; sol 0"],
+    ["O22", "Joint filing on EUR 200,000.00 PT income (per person EUR 100k hits 2.5% solidarity)", {"qualifyingPtIncomeEur": "200000.00", "filingStatus": "joint"}, {"ptFlatIrsEur": 4000000, "ordinaryProgressiveIrsEur": 7288272, "ordinarySolidarityEur": 100000, "ordinaryTotalTaxEur": 7388272, "annualSavingsEur": 3388272}, "Per person 100k -> (36441.36 + 500) * 2 = 73882.72"],
+    ["O23", "Combined PT Cat A EUR 80k + Foreign Passive EUR 40k (eligible)", {"qualifyingPtIncomeEur": "80000.00", "foreignPassiveEur": "40000.00"}, {"totalGrossEur": 12000000, "ptFlatIrsEur": 1600000, "foreignPassiveTaxEur": 0, "ificiTotalTaxEur": 1600000, "ificiNetEur": 10400000, "ordinaryForeignPassiveTaxEur": 1120000, "ordinaryTotalTaxEur": 3826691, "annualSavingsEur": 2226691}, "IFICI 16000 vs Ord 27066.91 + 11200 = 38266.91"],
+    ["O24", "Combined PT Cat A EUR 60k + Foreign Pension EUR 40k (eligible; pension progressive)", {"qualifyingPtIncomeEur": "60000.00", "foreignPensionEur": "40000.00"}, {"totalGrossEur": 10000000, "ptFlatIrsEur": 1200000, "foreignPensionTaxEur": 958805, "ificiTotalTaxEur": 2158805, "ificiNetEur": 7841195, "ordinaryTotalTaxEur": 3694136, "annualSavingsEur": 1535331}, "Pension 40k progressive=9588.05 + PT 20%=12000 -> 21588.05 vs Ord 36941.36"],
+    ["O25", "All 3 streams: PT EUR 100k + Foreign Passive EUR 25k + Foreign Pension EUR 30k", {"qualifyingPtIncomeEur": "100000.00", "foreignPassiveEur": "25000.00", "foreignPensionEur": "30000.00"}, {"totalGrossEur": 15500000, "ptFlatIrsEur": 2000000, "foreignPassiveTaxEur": 0, "foreignPensionTaxEur": 612805, "ificiTotalTaxEur": 2612805, "ordinaryProgressiveIrsEur": 5084136, "ordinarySolidarityEur": 125000, "ordinaryForeignPassiveTaxEur": 700000, "ordinaryTotalTaxEur": 5909136, "annualSavingsEur": 3296331}, "IFICI 26128.05 vs Ord 50841.36+1250+7000=59091.36"],
+    ["O26", "Foreign Pension EUR 100,000 alone (eligible IFICI; hits solidarity surcharge)", {"qualifyingPtIncomeEur": "0.00", "foreignPensionEur": "100000.00"}, {"pensionExempt": false, "foreignPensionTaxEur": 3694136, "ificiTotalTaxEur": 3694136, "ordinaryTotalTaxEur": 3694136, "annualSavingsEur": 0}, "Foreign pension taxed identically under IFICI and Ordinary IRS"],
+    ["O27", "Foreign Pension EUR 60,000 joint filing (per person EUR 30k)", {"qualifyingPtIncomeEur": "0.00", "foreignPensionEur": "60000.00", "filingStatus": "joint"}, {"foreignPensionTaxEur": 1225610, "ificiTotalTaxEur": 1225610, "ordinaryTotalTaxEur": 1225610, "annualSavingsEur": 0}, "6128.05 * 2 = 12256.10"],
+    ["O28", "Ineligible 5-yr resident with Foreign Passive EUR 50,000 only -> 28% EUR 14,000", {"wasPtResidentLast5Y": "yes", "qualifyingPtIncomeEur": "0.00", "foreignPassiveEur": "50000.00"}, {"eligible": false, "foreignPassiveTaxEur": 1400000, "ordinaryForeignPassiveTaxEur": 1400000, "ificiTotalTaxEur": 1400000, "annualSavingsEur": 0}, "Ineligible pays 28% on foreign passive"],
+    ["O29", "Ineligible activity with PT EUR 60k + Foreign Pension EUR 30k -> Ordinary on EUR 90k", {"hasQualifyingActivity": "no", "qualifyingPtIncomeEur": "60000.00", "foreignPensionEur": "30000.00"}, {"eligible": false, "ptFlatIrsEur": 0, "ificiTotalTaxEur": 3189136, "ordinaryProgressiveIrsEur": 3164136, "ordinarySolidarityEur": 25000, "ordinaryTotalTaxEur": 3189136, "annualSavingsEur": 0}, "90k ord IRS 31641.36 + sol 250 = 31891.36"],
+    ["O30", "HALF_UP cent rounding: PT EUR 1,000.03 + Foreign Passive EUR 100.01", {"qualifyingPtIncomeEur": "1000.03", "foreignPassiveEur": "100.01"}, {"ptFlatIrsEur": 20001, "ordinaryForeignPassiveTaxEur": 2800, "ordinaryProgressiveIrsEur": 12200, "ordinaryTotalTaxEur": 15000, "annualSavingsEur": -5001}, "1000.03*20%=200.006->200.01; 100.01*28%=28.0028->28.00; 1000.03*12.2%=122.00366->122.00"],
+    ["O31", "Low income EUR 20,000.00 where Ordinary IRS beats IFICI 20%", {"qualifyingPtIncomeEur": "20000.00"}, {"ptFlatIrsEur": 400000, "ordinaryProgressiveIrsEur": 326015, "annualSavingsEur": -73985}, "2749.92 + 2162*23.6% = 3260.15 < 4000.00"],
+    ["O32", "High-scale EUR 1,000,000.00 qualifying PT income", {"qualifyingPtIncomeEur": "1000000.00"}, {"ptFlatIrsEur": 20000000, "ordinaryProgressiveIrsEur": 46844136, "ordinarySolidarityEur": 4175000, "ordinaryTotalTaxEur": 51019136, "annualSavingsEur": 31019136}, "1M*20%=200k vs Ord 468441.36 + 41750 = 510191.36"],
+    ["O33", "Effective window start 2026-01-01 on EUR 100,000.00", {}, {"ptFlatIrsEur": 2000000, "ordinaryTotalTaxEur": 3694136, "annualSavingsEur": 1694136}, "Start of 2026 statutory window", "2026-01-01", "boundary"],
+    ["O34", "Effective window end 2026-12-31 on EUR 60,000.00", {"qualifyingPtIncomeEur": "60000.00"}, {"ptFlatIrsEur": 1200000, "ordinaryTotalTaxEur": 1814691, "annualSavingsEur": 614691}, "End of 2026 statutory window", "2026-12-31", "boundary"]
+  ]
+}

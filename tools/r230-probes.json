@@ -1,0 +1,245 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "100,000.00",
+      null
+    ],
+    "min": "0",
+    "max": "1000000000",
+    "extra": [
+      [
+        "0",
+        0
+      ],
+      [
+        "100000",
+        10000000
+      ],
+      [
+        "100000.00",
+        10000000
+      ],
+      [
+        "60000.55",
+        6000055
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "100000.123",
+        null
+      ]
+    ],
+    "basis": "PT-EUR-INCOME: Strict non-negative EUR parser (0.00..10000000.00, 2 decimal places / cents, ungrouped, unsigned)"
+  },
+  "fields": {
+    "wasPtResidentLast5YField": {
+      "field": "wasPtResidentLast5Y",
+      "outputId": "eligible",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "yes",
+        false
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "true",
+          null
+        ],
+        [
+          "maybe",
+          null
+        ]
+      ],
+      "basis": "EBF Art. 58-A 5-year prior non-residency guard enum (no / yes)"
+    },
+    "hasQualifyingActivityField": {
+      "field": "hasQualifyingActivity",
+      "outputId": "eligible",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "no",
+        false
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "false",
+          null
+        ],
+        [
+          "rd",
+          null
+        ]
+      ],
+      "basis": "Portaria 352/2024/1 qualifying activity enum (yes / no)"
+    },
+    "qualifyingPtIncomeEurField": {
+      "field": "qualifyingPtIncomeEur",
+      "outputId": "ptFlatIrsEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "60000.00",
+        1200000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-100.00",
+          null
+        ],
+        [
+          "10000000.01",
+          null
+        ],
+        [
+          "60,000.00",
+          null
+        ],
+        [
+          "60000.123",
+          null
+        ]
+      ],
+      "basis": "Qualifying Portuguese Cat A/B income in EUR (0.00..10000000.00, ungrouped, <=2dp)"
+    },
+    "foreignPassiveEurField": {
+      "field": "foreignPassiveEur",
+      "outputId": "ordinaryForeignPassiveTaxEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "25000.00",
+        700000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "10000000.01",
+          null
+        ],
+        [
+          "25,000.00",
+          null
+        ]
+      ],
+      "basis": "Foreign passive income in EUR (0.00..10000000.00, ungrouped, <=2dp)"
+    },
+    "foreignPensionEurField": {
+      "field": "foreignPensionEur",
+      "outputId": "foreignPensionTaxEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "30000.00",
+        612805
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "10000000.01",
+          null
+        ],
+        [
+          "30,000.00",
+          null
+        ]
+      ],
+      "basis": "Foreign pension in EUR (0.00..10000000.00, ungrouped, <=2dp; NOT exempt under IFICI)"
+    },
+    "filingStatusField": {
+      "field": "filingStatus",
+      "outputId": "ordinaryTotalTaxEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "joint",
+        2737382
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "married",
+          null
+        ],
+        [
+          "head",
+          null
+        ]
+      ],
+      "basis": "Progressive IRS filing status enum (single / joint)"
+    }
+  },
+  "boundaries": {
+    "solidarity80kCliff": {
+      "field": "qualifyingPtIncomeEur",
+      "outputId": "ordinarySolidarityEur",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "79999.00",
+        0
+      ],
+      "at": [
+        "80000.00",
+        0
+      ],
+      "after": [
+        "80001.00",
+        3
+      ],
+      "basis": "CIRS Art. 68-A solidarity surcharge 2.5% starts strictly above EUR 80,000"
+    },
+    "ificiCrossover29397": {
+      "field": "qualifyingPtIncomeEur",
+      "outputId": "annualSavingsEur",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "23089.00",
+        -62864
+      ],
+      "at": [
+        "29397.00",
+        4001
+      ],
+      "after": [
+        "43090.00",
+        203919
+      ],
+      "basis": "2026 ordinary progressive IRS crosses above IFICI 20% flat rate between EUR 23,089 and EUR 29,397"
+    }
+  }
+}

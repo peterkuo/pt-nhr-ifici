@@ -1,293 +1,228 @@
 <!doctype html>
-<html lang="en" data-region="PT">
+<html lang="pt" data-region="PT">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="Compare Portugal IFICI (NHR 2.0) 20% flat tax vs ordinary progressive IRS (2025–2026 brackets, solidarity surcharge &amp; Segurança Social) 100% offline.">
+  <meta name="theme-color" content="#15803d">
+  <meta name="description" content="Compare Portugal 2026 IFICI (NHR 2.0 · EBF Art. 58.º-A) 20% flat IRS, 5-year non-residency guard, 0% foreign passive exemption, and progressive foreign pension taxation against ordinary Mainland IRS offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="PT IFICI 20% vs IRS Calc">
-  <meta property="og:description" content="Compare Portugal IFICI (NHR 2.0) 20% flat tax vs ordinary progressive IRS (2025–2026) offline in Euro cents.">
-  <title>PT IFICI 20% vs IRS Calc</title>
+  <meta property="og:title" content="Portugal IFICI (NHR 2.0) 20% vs IRS (2026)">
+  <meta property="og:description" content="Offline calculator for Portugal 2026 IFICI (EBF Art. 58.º-A): 5-year non-residency guard, 20% flat IRS, 0% foreign passive exemption, and progressive foreign pensions.">
+  <title>Portugal IFICI (NHR 2.0) 20% vs IRS (2026)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
-  <script defer src="./versions.js"></script>
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Ir para o simulador</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle" data-text="appTitle">PT IFICI 20% vs IRS</strong>
-          <span class="region-badge" data-text="regionBadge">PT Only</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M7 8h10M7 12h10M7 16h6" fill="none"></path>
+          </svg>
+          <strong data-text="appName">PT IFICI 20% vs IRS 2026</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">Portugal · EBF Art. 58.º-A (NHR 2.0) · 20 % Cat. A/B · 10 Anos</span>
       </div>
-      <button id="help" type="button" aria-label="Help &amp; Tax Rules" aria-haspopup="dialog">?</button>
+      <div class="top-actions">
+        <label class="sr-only" for="langSelect" data-text="langLabel">Idioma</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="pt" selected>Português</option>
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="pt-nhr-ifici-offline.html" data-text="offlineSave" data-title="offlineTitle">Versão offline</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">Info</button>
+      </div>
     </header>
 
-    <div id="lawReviewBanner" class="law-banner" role="status" hidden>
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><circle cx="12" cy="16.5" r="0.6" fill="currentColor"/></svg>
-      <span id="lawReviewText"></span>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">EBF Art. 58.º-A (2026): Não residente 5 anos · 20 % Cat. A/B (10 anos) · 0 % passivo est. · Pensões est. no IRS progressivo</span>
     </div>
 
-    <nav class="tabs" role="tablist" aria-label="Views">
-      <button id="tabCompare" type="button" role="tab" aria-selected="true" aria-controls="panelCompare" data-tab="compare" data-text="tabCompare">Compare</button>
-      <button id="tabOptions" type="button" role="tab" aria-selected="false" aria-controls="panelOptions" data-tab="options" data-text="tabOptions">Options</button>
-      <button id="tabBrackets" type="button" role="tab" aria-selected="false" aria-controls="panelBrackets" data-tab="brackets" data-text="tabBrackets">Brackets &amp; A4</button>
-    </nav>
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
 
-    <div class="workspace" data-active-tab="compare">
-      <div class="left-col">
-        <section id="panelQuick" class="card quick-card">
-          <div class="field-head">
-            <label for="grossInput" class="label" data-text="grossLabel">Annual Qualifying Gross Income (EUR)</label>
-            <small id="grossHint" class="muted num"></small>
-          </div>
-          <div class="input-box">
-            <input id="grossInput" type="number" inputmode="decimal" size="1" min="0" max="10000000" step="1000" value="85000" dir="ltr">
-            <span class="unit" aria-hidden="true">€</span>
-          </div>
-          <div class="preset-row" role="group" aria-label="Sample salaries">
-            <button type="button" class="preset-btn" data-preset="45000" data-text="preset45">€45k</button>
-            <button type="button" class="preset-btn" data-preset="85000" data-text="preset85" aria-pressed="true">€85k</button>
-            <button type="button" class="preset-btn" data-preset="140000" data-text="preset140">€140k</button>
-            <button type="button" class="preset-btn" data-preset="220000" data-text="preset220">€220k</button>
-          </div>
-        </section>
+    <section class="mobile-summary-strip" aria-label="IFICI Summary">
+      <div class="ms-item"><span data-text="msIfici">IFICI IRS</span><strong id="msIficiVal">€ 20.000,00</strong></div>
+      <div class="ms-item"><span data-text="msOrd">IRS Geral</span><strong id="msOrdVal">€ 36.941,36</strong></div>
+      <div class="ms-item"><span data-text="msSave">Poupança/Ano</span><strong id="msSaveVal">€ 16.941,36</strong></div>
+    </section>
 
-        <section id="panelOptions" class="card options-card" aria-labelledby="tabOptions">
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Elegibilidade e Rendimentos (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Repor</button>
+        </div>
+
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="ifici100k" data-text="preset100k">IFICI 100k €</button>
+          <button type="button" class="chip" data-preset="ifici60k" data-text="preset60k">60k € + 25k € Passivo</button>
+          <button type="button" class="chip" data-preset="foreignPension" data-text="presetPension">Pensão Est. 30k €</button>
+          <button type="button" class="chip" data-preset="ineligible5y" data-text="presetIneligible">Residente 5 Anos</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field field-wide">
+            <label for="wasPtResidentLast5Y" data-text="lblRes5Y">Residente fiscal em PT nos últimos 5 anos?</label>
+            <select id="wasPtResidentLast5Y" name="wasPtResidentLast5Y">
+              <option value="no" data-text="optResNo" selected>Não (elegível 5 anos)</option>
+              <option value="yes" data-text="optResYes">Sim (inelegível IFICI)</option>
+            </select>
+            <small class="hint" data-text="hintRes5Y">EBF Art. 58.º-A exige não ter sido residente fiscal em Portugal nos 5 anos civis anteriores.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="hasQualifyingActivity" data-text="lblActivity">Atividade elegível (Portaria 352/2024)?</label>
+            <select id="hasQualifyingActivity" name="hasQualifyingActivity">
+              <option value="yes" data-text="optActYes" selected>Sim (I&amp;D / Startup / Tech)</option>
+              <option value="no" data-text="optActNo">Não (fora do elenco)</option>
+            </select>
+            <small class="hint" data-text="hintActivity">Docência superior, I&amp;D, startups certificadas ou profissões altamente qualificadas elegíveis.</small>
+          </div>
           <div class="field">
-            <span class="label" data-text="taxYearLabel">Tax Year</span>
-            <div class="seg-row" role="group">
-              <button type="button" class="seg-btn" data-year="2026" aria-pressed="true" data-text="year2026">2026 (OE 2026 / DL 212)</button>
-              <button type="button" class="seg-btn" data-year="2025" aria-pressed="false" data-text="year2025">2025 (Lei 55-A/2025)</button>
-            </div>
+            <label for="qualifyingPtIncomeEur" data-text="lblPtIncome">Rendimento PT Cat. A/B (EUR)</label>
+            <input id="qualifyingPtIncomeEur" name="qualifyingPtIncomeEur" type="text" inputmode="decimal" autocomplete="off" value="100000.00">
+            <small class="hint" data-text="hintPtIncome">Rendimento anual elegível tributado a taxa fixa de 20 % no IFICI.</small>
           </div>
-
           <div class="field">
-            <span class="label" data-text="categoryLabel">Income Category</span>
-            <div class="seg-row" role="group">
-              <button type="button" class="seg-btn seg-stack" data-cat="A" aria-pressed="true">
-                <strong data-text="catA">Cat. A · Employee</strong>
-                <small data-text="catASub">11% SS · Art. 25.º ded.</small>
-              </button>
-              <button type="button" class="seg-btn seg-stack" data-cat="B" aria-pressed="false">
-                <strong data-text="catB">Cat. B · Freelancer</strong>
-                <small data-text="catBSub">75% coef. · 21.4% SS</small>
-              </button>
-            </div>
+            <label for="foreignPassiveEur" data-text="lblForeignPassive">Passivo Estrangeiro (EUR)</label>
+            <input id="foreignPassiveEur" name="foreignPassiveEur" type="text" inputmode="decimal" autocomplete="off" value="0.00">
+            <small class="hint" data-text="hintForeignPassive">Dividendos, juros, rendas (fora de lista negra): 0 % no IFICI vs 28 % IRS.</small>
           </div>
-
           <div class="field">
-            <span class="label" data-text="filingLabel">Filing Status (Ordinary IRS)</span>
-            <div class="seg-row" role="group">
-              <button type="button" class="seg-btn" data-filing="single" aria-pressed="true" data-text="filingSingle">Single (×1)</button>
-              <button type="button" class="seg-btn" data-filing="joint" aria-pressed="false" data-text="filingJoint">Joint (×2)</button>
-            </div>
+            <label for="foreignPensionEur" data-text="lblForeignPension">Pensão Estrangeira (EUR)</label>
+            <input id="foreignPensionEur" name="foreignPensionEur" type="text" inputmode="decimal" autocomplete="off" value="0.00">
+            <small class="hint" data-text="hintForeignPension">Não isenta no IFICI (sem taxa de 10 % do antigo RNH): IRS progressivo.</small>
           </div>
-
-          <button id="ssToggle" type="button" class="check-toggle" aria-pressed="true">
-            <svg class="check-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path class="tick" d="M7.5 12.5l3 3 6-6.5"/></svg>
-            <span data-text="ssToggleLabel">Include Segurança Social (Social Security)</span>
-          </button>
-
-          <details id="advDetails" class="adv-details">
-            <summary data-text="advSummary">Advanced: Foreign Passive Income &amp; Exemptions</summary>
-            <div class="adv-body">
-              <label for="foreignInput" class="label" data-text="foreignLabel">Foreign-Source Passive Income (EUR/yr)</label>
-              <div class="input-box">
-                <input id="foreignInput" type="number" inputmode="decimal" size="1" min="0" max="10000000" step="500" value="0" dir="ltr">
-                <span class="unit" aria-hidden="true">€</span>
-              </div>
-              <p class="hint" data-text="foreignHint"></p>
-            </div>
-          </details>
-
-          <div class="options-foot">
-            <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+          <div class="field field-wide">
+            <label for="filingStatus" data-text="lblFiling">Tributação (IRS Progressivo)</label>
+            <select id="filingStatus" name="filingStatus">
+              <option value="single" data-text="optSingle" selected>Separada (×1)</option>
+              <option value="joint" data-text="optJoint">Conjunta (×2)</option>
+            </select>
+            <small class="hint" data-text="hintFiling">Quociente conjugal aplicado aos escalões progressivos do IRS (CIRS Art. 68.º).</small>
           </div>
-        </section>
-      </div>
+        </div>
 
-      <div class="right-col">
-        <section id="panelCompare" class="card hero-card" aria-labelledby="tabCompare" aria-live="polite">
-          <div class="hero-head">
-            <span id="heroLabel" class="label">Annual Net Advantage with IFICI (20%)</span>
-            <span id="heroPill" class="status-pill">IFICI saves</span>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Guardar neste navegador</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Apagar dados guardados</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confirmar eliminação?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancelar</button>
           </div>
-          <div class="hero-metric">
-            <output id="heroOutput" dir="ltr">0 €</output>
+        </div>
+      </section>
+
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">Comparação IFICI vs IRS Geral (2026)</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copiar</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Exportar CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Partilhar</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Imprimir A4</button>
           </div>
-          <p id="heroSub" class="hero-sub num" dir="ltr"></p>
+        </div>
 
-          <div class="rate-bars">
-            <div class="rate-bar-row">
-              <span class="bar-name" data-text="ificiTitle">IFICI (NHR 2.0 · 20%)</span>
-              <div class="bar-track" aria-hidden="true"><div id="barIfici" class="bar-fill is-ifici"></div></div>
-              <span id="barIficiPct" class="bar-val num" dir="ltr">0.0%</span>
-            </div>
-            <div class="rate-bar-row">
-              <span class="bar-name" data-text="ordinaryTitle">Ordinary Progressive IRS</span>
-              <div class="bar-track" aria-hidden="true"><div id="barOrdinary" class="bar-fill is-ordinary"></div></div>
-              <span id="barOrdinaryPct" class="bar-val num" dir="ltr">0.0%</span>
-            </div>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiSavings">Poupança Anual IFICI</span>
+            <strong id="kpiSavingsVal" class="kpi-value">€ 16.941,36</strong>
           </div>
-
-          <div class="compare-grid">
-            <article class="regime-card is-ifici">
-              <div class="regime-head">
-                <h2 data-text="ificiTitle">IFICI (NHR 2.0 · 20%)</h2>
-                <span class="regime-tag" data-text="ificiBadge">Art. 58.º-A EBF</span>
-              </div>
-              <dl class="kv-list">
-                <div><dt data-text="rowTaxable">Taxable base</dt><dd id="ificiTaxable" class="num" dir="ltr"></dd></div>
-                <div><dt data-text="rowIrs">IRS income tax</dt><dd id="ificiIrs" class="num" dir="ltr"></dd></div>
-                <div><dt data-text="rowSolidarity">Solidarity surcharge</dt><dd id="ificiSolidarity" class="num" dir="ltr"></dd></div>
-                <div id="ificiForeignRow" hidden><dt data-text="rowForeign">Foreign passive tax</dt><dd id="ificiForeign" class="num" dir="ltr"></dd></div>
-                <div id="ificiSsRow"><dt data-text="rowSS">Segurança Social</dt><dd id="ificiSs" class="num" dir="ltr"></dd></div>
-                <div class="is-total"><dt data-text="rowNet">Annual net take-home</dt><dd id="ificiNet" class="num" dir="ltr"></dd></div>
-                <div><dt data-text="rowMonthlyNet">Monthly net (÷12)</dt><dd id="ificiMonthly" class="num" dir="ltr"></dd></div>
-                <div><dt data-text="rowEffRate">Effective IRS rate</dt><dd id="ificiEff" class="num" dir="ltr"></dd></div>
-              </dl>
-            </article>
-
-            <article class="regime-card is-ordinary">
-              <div class="regime-head">
-                <h2 data-text="ordinaryTitle">Ordinary Progressive IRS</h2>
-                <span class="regime-tag" data-text="ordinaryBadge">Art. 68.º CIRS</span>
-              </div>
-              <dl class="kv-list">
-                <div><dt data-text="rowTaxable">Taxable base</dt><dd id="ordTaxable" class="num" dir="ltr"></dd></div>
-                <div><dt data-text="rowIrs">IRS income tax</dt><dd id="ordIrs" class="num" dir="ltr"></dd></div>
-                <div><dt data-text="rowSolidarity">Solidarity surcharge</dt><dd id="ordSolidarity" class="num" dir="ltr"></dd></div>
-                <div id="ordForeignRow" hidden><dt data-text="rowForeign">Foreign passive tax</dt><dd id="ordForeign" class="num" dir="ltr"></dd></div>
-                <div id="ordSsRow"><dt data-text="rowSS">Segurança Social</dt><dd id="ordSs" class="num" dir="ltr"></dd></div>
-                <div class="is-total"><dt data-text="rowNet">Annual net take-home</dt><dd id="ordNet" class="num" dir="ltr"></dd></div>
-                <div><dt data-text="rowMonthlyNet">Monthly net (÷12)</dt><dd id="ordMonthly" class="num" dir="ltr"></dd></div>
-                <div><dt data-text="rowMarginal">Top marginal bracket</dt><dd id="ordMarginal" class="num" dir="ltr"></dd></div>
-              </dl>
-            </article>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiIficiTax">Imposto Total (IFICI)</span>
+            <strong id="kpiIficiTaxVal" class="kpi-value">€ 20.000,00</strong>
           </div>
-
-          <div class="result-actions">
-            <button id="shareBtn" type="button" class="btn-primary" data-role="share">
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4m0-11l-6.8 4"/></svg>
-              <span data-text="share">Share comparison</span>
-            </button>
-            <button id="copyBtn" type="button" class="btn-secondary">
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              <span data-text="copySummary">Copy summary</span>
-            </button>
-            <button id="printBtn" type="button" class="btn-secondary">
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>
-              <span data-text="printReport">Print / A4</span>
-            </button>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiOrdTax">Imposto Total (IRS Geral)</span>
+            <strong id="kpiOrdTaxVal" class="kpi-value">€ 36.941,36</strong>
           </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiTenYr">Poupança em 10 Anos</span>
+            <strong id="kpiTenYrVal" class="kpi-value">€ 169.413,60</strong>
+          </div>
+        </div>
 
-          <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
-        </section>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Detalhe Legal (EBF Art. 58.º-A &amp; CIRS Art. 68.º / 68.º-A / 72.º)</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowEligible">Elegibilidade IFICI (5 anos + atividade)</dt><dd id="rowEligibleVal">—</dd></div>
+            <div><dt data-text="rowDuration">Duração do regime IFICI</dt><dd id="rowDurationVal">—</dd></div>
+            <div><dt data-text="rowTotalGross">Rendimento bruto total anual</dt><dd id="rowTotalGrossVal">—</dd></div>
+            <div><dt data-text="rowPtFlat">IRS 20 % sobre rendimento PT elegível</dt><dd id="rowPtFlatVal">—</dd></div>
+            <div><dt data-text="rowForeignPass">IRS sobre passivo estrangeiro (IFICI vs 28 %)</dt><dd id="rowForeignPassVal">—</dd></div>
+            <div><dt data-text="rowPension">IRS progressivo sobre pensão estrangeira</dt><dd id="rowPensionVal">—</dd></div>
+            <div><dt data-text="rowOrdProg">IRS geral progressivo + solidariedade</dt><dd id="rowOrdProgVal">—</dd></div>
+            <div><dt data-text="rowIficiNet">Rendimento líquido anual (IFICI)</dt><dd id="rowIficiNetVal">—</dd></div>
+            <div><dt data-text="rowOrdNet">Rendimento líquido anual (IRS Geral)</dt><dd id="rowOrdNetVal">—</dd></div>
+            <div><dt data-text="rowTenYr">Poupança acumulada em 10 anos</dt><dd id="rowTenYrVal">—</dd></div>
+          </dl>
+        </div>
 
-        <section id="panelBrackets" class="card brackets-card" aria-labelledby="tabBrackets">
-          <details id="bracketsDetails" class="brackets-details">
-            <summary class="brackets-summary">
-              <div class="brackets-head">
-                <div>
-                  <h2 id="bracketsTitle" class="card-subtitle">Progressive IRS Bracket Breakdown</h2>
-                  <p id="bracketsMeta" class="muted num"></p>
-                </div>
-                <span class="chevron" aria-hidden="true"></span>
-              </div>
-            </summary>
-            <div class="brackets-body">
-              <div class="table-wrap">
-                <table class="brackets-table">
-                  <thead>
-                    <tr>
-                      <th data-text="colBracket">Bracket</th>
-                      <th data-text="colRate">Rate</th>
-                      <th data-text="colSlice">Taxable Slice</th>
-                      <th data-text="colTax">IRS Tax</th>
-                    </tr>
-                  </thead>
-                  <tbody id="bracketsBody"></tbody>
-                </table>
-              </div>
-              <button id="printBtnBrackets" type="button" class="btn-secondary mobile-only-print" data-text="printReport">Print / A4</button>
-            </div>
-          </details>
-        </section>
-      </div>
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Área de transferência bloqueada — copie o texto abaixo:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Fechar</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
+      </section>
     </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Base Legal (2026) e Limitações</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/bf_rep/Pages/estatuto-dos-beneficios-fiscais-indice.aspx" target="_blank" rel="noopener noreferrer">Portal das Finanças (AT) — Estatuto dos Benefícios Fiscais (Art. 58.º-A — IFICI / NHR 2.0)</a></li>
+        <li><a href="https://diariodarepublica.pt/" target="_blank" rel="noopener noreferrer">Diário da República — Portaria n.º 352/2024/1 (Atividades elegíveis e registo IFICI)</a></li>
+        <li><a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/codigo-do-irs-indice.aspx" target="_blank" rel="noopener noreferrer">Portal das Finanças (AT) — Código do IRS (Art. 68.º, 68.º-A e 72.º — Taxas 2026)</a></li>
+      </ul>
+    </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Tax Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-    <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">Info</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Fechar</button>
     </div>
-
-    <div class="help-section">
-      <h3 data-text="rulesHeading">Portugal 2025–2026 Legal Basis</h3>
-      <p data-text="rulesIficiNote"></p>
-      <p data-text="rulesIrsNote"></p>
-      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
-      <p data-text="regionNotice"></p>
-    </div>
-
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>pt-nhr-ifici-ebf58a-2026</code> · <span id="activeVersion">v002</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="pt-nhr-ifici.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Atualizações automáticas online</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Procurar atualizações</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
       <p id="versionNotice" role="status" hidden></p>
       <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+      <button id="allVersions" type="button" class="btn-sm" hidden>Mostrar todas</button>
+    </div>
     <!-- /web:install -->
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=pt-nhr-ifici&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="toastUndo" type="button" data-text="undo" hidden>Undo</button>
-  </div>
 </body>
 </html>

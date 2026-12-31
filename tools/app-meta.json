@@ -1,0 +1,72 @@
+{
+  "slug": "pt-nhr-ifici",
+  "region": "PT",
+  "modelFamily": "M01",
+  "defaultLang": "pt",
+  "themeColor": "#15803d",
+  "bgColor": "#f6f4ef",
+  "displayNameEn": "Portugal IFICI (NHR 2.0) 20% vs IRS Calculator (2026)",
+  "displayNameZh": "葡萄牙 IFICI (NHR 2.0) 20% 稅率比較 (2026)",
+  "shortName": "PT IFICI 20% vs IRS",
+  "descriptionEn": "Compare Portugal 2026 IFICI (NHR 2.0 · EBF Art. 58.º-A) 20% flat IRS, 5-year non-residency guard, 0% foreign passive exemption, and progressive foreign pension taxation against ordinary Mainland IRS offline.",
+  "langs": ["pt", "en", "zh-TW"],
+  "presets": {
+    "ifici100k": {
+      "wasPtResidentLast5Y": "no",
+      "hasQualifyingActivity": "yes",
+      "qualifyingPtIncomeEur": "100000.00",
+      "foreignPassiveEur": "0.00",
+      "foreignPensionEur": "0.00",
+      "filingStatus": "single"
+    },
+    "ifici60k": {
+      "wasPtResidentLast5Y": "no",
+      "hasQualifyingActivity": "yes",
+      "qualifyingPtIncomeEur": "60000.00",
+      "foreignPassiveEur": "25000.00",
+      "foreignPensionEur": "0.00",
+      "filingStatus": "single"
+    },
+    "foreignPension": {
+      "wasPtResidentLast5Y": "no",
+      "hasQualifyingActivity": "yes",
+      "qualifyingPtIncomeEur": "0.00",
+      "foreignPassiveEur": "0.00",
+      "foreignPensionEur": "30000.00",
+      "filingStatus": "single"
+    },
+    "ineligible5y": {
+      "wasPtResidentLast5Y": "yes",
+      "hasQualifyingActivity": "yes",
+      "qualifyingPtIncomeEur": "100000.00",
+      "foreignPassiveEur": "0.00",
+      "foreignPensionEur": "0.00",
+      "filingStatus": "single"
+    }
+  },
+  "directoryNames": {
+    "en": "PT IFICI 20% vs IRS",
+    "zh-TW": "葡萄牙 IFICI 20% 稅率比較",
+    "zh-CN": "葡萄牙 IFICI 20% 税率比较",
+    "ja": "ポルトガル IFICI 20% 税比較",
+    "ko": "포르투갈 IFICI 20% 세금 비교",
+    "es": "Portugal IFICI 20% frente a IRS",
+    "pt": "Portugal IFICI 20% vs IRS",
+    "fr": "Portugal IFICI 20% face à l'IRS",
+    "de": "Portugal IFICI 20% vs. IRS",
+    "it": "Portogallo IFICI 20% vs IRS",
+    "ru": "Португалия IFICI 20% и IRS",
+    "tr": "Portekiz IFICI %20 ve IRS",
+    "ar": "مقارنة ضريبة IFICI البرتغال 20%",
+    "hi": "पुर्तगाल IFICI 20% बनाम IRS",
+    "bn": "পর্তুগাল IFICI 20% বনাম IRS",
+    "id": "Portugal IFICI 20% vs IRS",
+    "vi": "So sánh thuế IFICI 20% Bồ Đào Nha",
+    "th": "เปรียบเทียบภาษี IFICI 20% โปรตุเกส"
+  },
+  "lawScopeZh": "葡萄牙 2026 IFICI（NHR 2.0，EBF 第 58.º-A 條）5 年非稅務居民資格檢查、合資格葡萄牙境內所得 20% 單一稅率（10 年期）、非黑名單海外被動所得 0% 免稅、海外退休金依一般累進 IRS 課稅與一般累進 IRS（CIRS 第 68.º／68.º-A／72.º 條）對照之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "葡萄牙 2026 IFICI (NHR 2.0) 20% 稅率與一般累進 IRS 即時試算、資格檢查、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（IFICI 稅額、一般 IRS 稅額、年度省稅）與完整明細",
+  "phoneReasonZh": "行動裝置快速確認葡萄牙 IFICI 資格並比較 20% 單一稅率與一般累進 IRS 稅負",
+  "desktopReasonZh": "桌面瀏覽器核對 2026 葡萄牙 EBF 第 58.º-A 條與 CIRS 第 68.º 條試算明細與列印存檔"
+}
