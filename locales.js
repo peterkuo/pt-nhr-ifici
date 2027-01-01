@@ -99,7 +99,8 @@ const messages = {
     latest: 'Já está atualizado.',
     updated: 'Atualização guardada. Será aplicada na próxima abertura.',
     updateFailed: 'Falha ao atualizar. Tente quando estiver online.',
-    fixedVersion: 'Versão offline fixa (não atualiza automaticamente).'
+    fixedVersion: 'Versão offline fixa (não atualiza automaticamente).',
+    shareApp: "Compartilhar este app"
   },
   en: {
     title: 'Portugal IFICI (NHR 2.0) 20% vs IRS (2026)',
@@ -199,7 +200,8 @@ const messages = {
     latest: 'Already up to date.',
     updated: 'Update saved. Applies next launch.',
     updateFailed: 'Update failed. Retry when online.',
-    fixedVersion: 'Fixed offline HTML (does not auto-update).'
+    fixedVersion: 'Fixed offline HTML (does not auto-update).',
+    shareApp: "Share this app"
   },
   'zh-TW': {
     title: '葡萄牙 IFICI (NHR 2.0) 20% vs 一般 IRS (2026)',
@@ -299,7 +301,8 @@ const messages = {
     latest: '已是最新版本。',
     updated: '已下載更新，下次開啟生效。',
     updateFailed: '更新失敗，請連線後重試。',
-    fixedVersion: '固定離線 HTML（不會自動更新）。'
+    fixedVersion: '固定離線 HTML（不會自動更新）。',
+    shareApp: "分享這個 App"
   }
 };
 

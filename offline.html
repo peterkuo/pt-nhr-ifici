@@ -10,7 +10,7 @@
   <meta property="og:title" content="Portugal IFICI (NHR 2.0) 20% vs IRS (2026)">
   <meta property="og:description" content="Offline calculator for Portugal 2026 IFICI (EBF Art. 58.º-A): 5-year non-residency guard, 20% flat IRS, 0% foreign passive exemption, and progressive foreign pensions.">
   <title>Portugal IFICI (NHR 2.0) 20% vs IRS (2026)</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VO2MZM55yTqYH2Tlr+QYtSkuEhAGN0QuYmzbV5qGERU=' 'sha256-kET4zFDyxdrCtv6fDROA6Ct4lM+ajJDU6WE48gqjrDk=' 'sha256-U7ua/l4b+vHYZNe3eYLVJKaG3QQRcmJ9ae159QWpm/A=' 'sha256-kbJT3jS6JZfoYqIceQNxvaJZbDXIPieonQOqI9PDEHU=' 'sha256-f8mNiyPVuSNWX4TAIYD6sVFQA3dAZcHJMHLP6YmfU2Q=' 'sha256-8QNCSuCplQFMPZ/tZwLqHOjKIo21U/QINnAHnZR9QvY=' 'sha256-XvTK20Ze//jVEKsq8/PQze+XbjX/kXM5GAP7eyOUcO0='; style-src 'sha256-gCnATqvm3CpBegU66B3JBERy8YM8UiOJ0NGTsKwQbKY='; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ygKk0kfOO4kMb8Lrw1f1tyJwpFjssZFhUEyEz9ff7rY=' 'sha256-uK72kU3rugsdsPpoWREE0IeD1Sjp5DlOJoIhmy6HPTs=' 'sha256-U7ua/l4b+vHYZNe3eYLVJKaG3QQRcmJ9ae159QWpm/A=' 'sha256-kbJT3jS6JZfoYqIceQNxvaJZbDXIPieonQOqI9PDEHU=' 'sha256-f8mNiyPVuSNWX4TAIYD6sVFQA3dAZcHJMHLP6YmfU2Q=' 'sha256-8QNCSuCplQFMPZ/tZwLqHOjKIo21U/QINnAHnZR9QvY=' 'sha256-qd9HhVhV8Er8QXKXPOkD3ASbLaDOEkAiARe8HJSJdrk='; style-src 'sha256-gCnATqvm3CpBegU66B3JBERy8YM8UiOJ0NGTsKwQbKY='; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex">
   <style>
 :root {
@@ -636,9 +636,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <p data-text="fixedVersion"></p>
-  </dialog>
+    <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
+</dialog>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -742,7 +743,8 @@ const messages = {
     latest: 'Já está atualizado.',
     updated: 'Atualização guardada. Será aplicada na próxima abertura.',
     updateFailed: 'Falha ao atualizar. Tente quando estiver online.',
-    fixedVersion: 'Versão offline fixa (não atualiza automaticamente).'
+    fixedVersion: 'Versão offline fixa (não atualiza automaticamente).',
+    shareApp: "Compartilhar este app"
   },
   en: {
     title: 'Portugal IFICI (NHR 2.0) 20% vs IRS (2026)',
@@ -842,7 +844,8 @@ const messages = {
     latest: 'Already up to date.',
     updated: 'Update saved. Applies next launch.',
     updateFailed: 'Update failed. Retry when online.',
-    fixedVersion: 'Fixed offline HTML (does not auto-update).'
+    fixedVersion: 'Fixed offline HTML (does not auto-update).',
+    shareApp: "Share this app"
   },
   'zh-TW': {
     title: '葡萄牙 IFICI (NHR 2.0) 20% vs 一般 IRS (2026)',
@@ -942,7 +945,8 @@ const messages = {
     latest: '已是最新版本。',
     updated: '已下載更新，下次開啟生效。',
     updateFailed: '更新失敗，請連線後重試。',
-    fixedVersion: '固定離線 HTML（不會自動更新）。'
+    fixedVersion: '固定離線 HTML（不會自動更新）。',
+    shareApp: "分享這個 App"
   }
 };
 
@@ -8663,6 +8667,20 @@ function mountCalculatorWorkbench(config) {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+  });
 })();
 </script>
 </body>
